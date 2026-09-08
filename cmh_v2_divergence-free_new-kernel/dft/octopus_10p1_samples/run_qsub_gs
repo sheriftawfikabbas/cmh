@@ -1,0 +1,13 @@
+#!/bin/bash
+#PBS -P mo5
+#PBS -q normal
+#PBS -l walltime=48:00:00
+#PBS -l ncpus=24
+#PBS -l mem=100GB
+#PBS -l storage=scratch/mo5+gdata/mo5
+#PBS -m abe
+#PBS -l jobfs=200GB
+#PBS -l wd
+
+module load openmpi/4.1.0 
+mpirun /g/data/mo5/sat562/octopus/octopus-10.1_CLEAN/bin/octopus > output

@@ -1,0 +1,13 @@
+#!/bin/bash
+#PBS -P mo5
+#PBS -q express 
+#PBS -l walltime=5:00:00
+#PBS -l ncpus=1
+#PBS -l mem=100GB
+#PBS -l storage=scratch/mo5+gdata/mo5
+#PBS -m abe
+#PBS -l jobfs=200GB
+#PBS -l wd
+
+sh plot_samples.sh
+

@@ -1,0 +1,17 @@
+#!/bin/bash
+#PBS -P mo5
+#PBS -q express
+#PBS -l walltime=5:00:00
+#PBS -l ncpus=48
+#PBS -l mem=100GB
+#PBS -l storage=scratch/mo5+gdata/mo5
+#PBS -m abe
+#PBS -l jobfs=200GB
+#PBS -l wd
+
+python3 cmh_octopus.py \
+    --kappa_m=5.637e-13 \
+    --length_unit_to_m 5.29177210903e-11 \
+    --r_core_bohr 1.5 \
+    --out_npz B_CMH_kappa10bohr_core15.npz \
+    --step_dir octopus_10p1_samples/02_benzene_C6H6/td/output_iter/td.0000000/
