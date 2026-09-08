@@ -9,7 +9,6 @@ used to obtain the results in the earlier preprint:
 
 This is conventional Biot–Savart post-processing of a classical MD
 trajectory, predating the CMH kernel in [`cmh/`](../cmh) and the
-divergence-free GSOI pipeline in
-[`cmh_v2_divergence-free_new-kernel/`](../cmh_v2_divergence-free_new-kernel).
+divergence-free GSOI pipeline in [`main/`](../main).
 Kept here for reproducibility of that preprint; not under active
 development.

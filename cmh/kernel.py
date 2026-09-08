@@ -4,7 +4,7 @@
 
 This is the single source of truth for b(R): both the CPU/multiprocessing
 pipeline (cmh/b_cmh.py, scalar/numpy s) and the batched GPU pipeline
-(cmh_v2_divergence-free_new-kernel/GSOI_gpu.py, torch-tensor s) call
+(main/GSOI_gpu.py, torch-tensor s) call
 `evaluate_kernel` directly. The kernel below is written with plain
 elementwise arithmetic (+, -, *, /, **), so it works unchanged on a Python
 float, a numpy array, or a torch tensor -- whichever `s` (and the other
