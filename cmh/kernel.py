@@ -4,7 +4,7 @@
 
 This is the single source of truth for b(R): both the CPU/multiprocessing
 pipeline (cmh/b_cmh.py, scalar/numpy s) and the batched GPU pipeline
-(main/GSOI_gpu.py, torch-tensor s) call
+(cmh/gpu/GSOI_gpu.py, torch-tensor s) call
 `evaluate_kernel` directly. The kernel below is written with plain
 elementwise arithmetic (+, -, *, /, **), so it works unchanged on a Python
 float, a numpy array, or a torch tensor -- whichever `s` (and the other
@@ -20,7 +20,7 @@ Only one kernel is available, selected by name via `evaluate_kernel`:
       (R >> kappa) falls off as 1/R, so an isolated bounded source with a
       nonzero zeroth CMH moment has divergent magnetic self-energy. Bounded
       molecular calculations remove that moment with the reciprocal-ion
-      source completion in cdft/cmh_reciprocal_source.py, without modifying
+      source completion in cmh/molecules/cmh_reciprocal_source.py, without modifying
       b(R) itself.
 """
 import numpy as np

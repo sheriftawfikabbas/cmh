@@ -1,0 +1,4 @@
+!*.pt
+__pycache__/
+data/gnr_width/ckpt/
+data/gnr_width/selftest_*/

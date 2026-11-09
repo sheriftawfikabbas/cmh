@@ -42,7 +42,7 @@ from typing import Iterable, Optional
 import numpy as np
 
 # Repo root is three levels up from this file
-# (main/cdft/cmh_molecular_observables.py); add it
+# (cmh/molecules/cmh_molecular_observables.py); add it
 # to sys.path so the shared kernel in cmh/kernel.py can be imported below.
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 from cmh.kernel import evaluate_kernel

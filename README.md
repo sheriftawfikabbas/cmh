@@ -3,10 +3,14 @@
 CMH is an alternative to Biot–Savart/Maxwell–Lorentz magnetic induction. Instead of
 building the field from a current density, it builds it from pairwise,
 relative-motion correlations between charges, smoothed by a finite-range radial
-kernel. This repository is the public code release: the CMH field library, the
-tools used to test it against Biot–Savart and DFT/TDDFT references, a
-Lorentz-covariant extension, and the legacy pipeline behind the earliest CMH
-preprint.
+kernel. This repository is the public code release, in two parts:
+
+- [`cmh/`](cmh) — CMH: the field library, the tools used to test it against
+  Biot–Savart and DFT/TDDFT references, a Lorentz-covariant extension, and the
+  legacy pipeline behind the earliest CMH preprint.
+- [`cmh-ml/`](cmh-ml) — CMH-ML: the learned kernels and end-to-end field
+  calculations (plasmas, wires, graphene nanoribbons, molecules), with a GUI and
+  reproduction of the CMH-ML paper.
 
 ## Theory
 
@@ -56,10 +60,10 @@ independently rather than fitted after the fact.
 
 - **Self-energy / far-field divergence.** The raw kernel's `1/s` far tail gives
   infinite field self-energy for a bounded source with a nonzero net moment.
-  `main/cdft/cmh_reciprocal_source.py` fixes this for molecular calculations by
+  `cmh/molecules/cmh_reciprocal_source.py` fixes this for molecular calculations by
   applying CMH's own source rule symmetrically to the ionic background (a
   "reciprocal ion source"), without changing `b(s)` itself.
-- **Lorentz covariance.** `main/relativistic/` extends CMH to retarded
+- **Lorentz covariance.** `cmh/relativistic/` extends CMH to retarded
   worldline events, so the field a source produces depends on where/when that
   source *was*, not where it is "now" — the standard requirement for a
   relativistic field theory. It also derives the non-relativistic equation of
@@ -67,57 +71,56 @@ independently rather than fitted after the fact.
 
 ## Code
 
-```
-cmh/                              canonical CMH kernel + CPU field evaluation
-  kernel.py                         b(s), b'(s) — single source of truth
-  constants.py                      shared physical/model constants
-  b_cmh.py, b_soi.py                divergence-free / original field at a point
-  b_soi_parallel.py                 multiprocessing field-map evaluation
-  biot_savart.py                    reference Biot–Savart field, for comparison
+The repository has two parts: **CMH** itself (the theory's field library and the
+tools that test it) and **CMH-ML** (the learned kernels and the end-to-end field
+calculations of the CMH-ML paper).
 
-main/                              GPU pipeline + CMH-vs-DFT verification
-  GSOI.py, GSOI_gpu.py              CPU / torch-accelerated batched field +
-                                     lookup-table generation over (κ, a) sweeps
-  biot_savart.py                    local Biot–Savart reference for this pipeline
-  cdft/                              molecular current-DFT-style CMH analysis
-    cmh_molecular_observables.py       near-field CMH-vs-BS suppression, NICS,
-                                        bond asymmetry for π-current ring models
-    cmh_nonplanar.py                   CMH-vs-BS discrimination for non-planar/
-                                        twisted geometries (same current path,
-                                        different ionic arrangement)
+```
+cmh/                               CMH: the field library and everything built on it
+  kernel.py                          b(s), b'(s) — single source of truth
+  constants.py                       shared physical/model constants
+  b_cmh.py, b_soi.py                 divergence-free / original field at a point
+  b_soi_parallel.py                  multiprocessing field-map evaluation
+  biot_savart.py                     reference Biot–Savart field, for comparison
+  gpu/                               batched field + lookup tables over (κ, a) sweeps
+    GSOI.py, GSOI_gpu.py               CPU / torch (GPU) versions
+    test_gsoi_gpu_eq23.py              regression test
+    job*.sh, run_*                     cluster job scripts
+  molecules/                         molecular CMH-vs-Biot–Savart analysis
+    cmh_molecular_observables.py       near-field suppression, NICS, bond asymmetry
+    cmh_nonplanar.py                   non-planar/twisted geometries
     cmh_polycyclic.py                  benzene → naphthalene → azulene →
                                         corannulene → annulene-18 aromatic set
-    cmh_nv_prediction.py               field values/ratios at NV-center-scale
-                                        stand-off distances
+    cmh_nv_prediction.py               field values at NV-centre stand-off distances
     cmh_reciprocal_source.py           the reciprocal-ion-source self-energy fix
     verify_reciprocal_source.py,
     generate_v4_results.py, tests/     verification scripts and pytest suite
   dft/                               Gaussian16 + Octopus TDDFT integration
-    extract_g16_to_octopus_xyz.py      optimized-geometry → Octopus structure.xyz
-    generate_cmh_qsub_scripts*.py      batch job generation for CMH evaluation
     cmh_octopus.py                     CMH field from an Octopus TDDFT run
-    compute_topology_table.py,
-    analyze_cmh_bs_ratio.py,
-    verify_bs_brute_force.py,
-    plot_cmh_cross_section.py          CMH-vs-BS cross-section comparison/plots
+    extract_g16_to_octopus_xyz.py,
+    generate_cmh_qsub_scripts*.py      geometry conversion, batch job generation
+    compute_topology_table.py, analyze_cmh_bs_ratio.py,
+    verify_bs_brute_force.py, plot_cmh_cross_section.py   analysis and plots
   relativistic/                      Lorentz-covariant CMH (retarded worldlines)
-    cmh_retarded.py                     retarded 4-potential/field, Lorentz utilities
-    dynamics.py                         Eq. 50 demonstrations (force map, deflection
-                                         scan, angular-momentum evolution)
-    test_eq50.py                        pytest regression tests for Eq. 50 behaviour
-    figures/                            worldline spacetime-diagram figure script
+    cmh_retarded.py                    retarded 4-potential/field, Lorentz utilities
+    dynamics.py                        Eq. 50 demonstrations
+    test_eq50.py                       pytest regression tests
+  legacy_nanowire/                   earlier preprint: Biot–Savart post-processing
+                                      of a LAMMPS nanowire trajectory
 
-legacy_nanowire_biotsavart/        earlier, standalone preprint pipeline
-  analysis/                         Biot–Savart post-processing of an MD trajectory
-  lammps/                           the LAMMPS input/output it post-processes
+cmh-ml/                            CMH-ML: learned kernels (CMH-ML, L1, L2, L2′) and
+                                     CMH vs Biot–Savart fields in plasmas, wires,
+                                     graphene nanoribbons and molecules; GUI
+                                     (streamlit run app.py) and reproduction of the
+                                     paper's figures — see cmh-ml/README.md
 ```
 
 `results/` trees, precomputed lookup tables (`*.pkl`/`*.pt`), and the
-Gaussian16/Octopus job outputs used while developing `main/` are not committed
+Gaussian16/Octopus job outputs used while developing `cmh/` are not committed
 here — they are large, regenerable from the scripts above, and not part of the
 library itself.
 
-## How to use the library
+## Using CMH
 
 ```bash
 python3 -m venv .venv && source .venv/bin/activate
@@ -134,28 +137,43 @@ b, b_prime = evaluate_kernel(s=1e-9, a=1e-9, kappa=1e-9, kernel_type="original")
 
 Evaluate the full divergence-free field at a point from a set of sources, on
 CPU (`cmh/b_cmh.py::B_GSOI_XYZ`) or in batched form on GPU
-(`main/GSOI_gpu.py`, requires `torch` + CUDA).
+(`cmh/gpu/GSOI_gpu.py`, requires `torch` + CUDA).
 
 Run the molecular CMH-vs-Biot–Savart comparisons:
 
 ```bash
-python3 main/cdft/cmh_molecular_observables.py
-python3 -m pytest main/cdft/tests
+python3 cmh/molecules/cmh_molecular_observables.py
+python3 -m pytest cmh/molecules/tests
 ```
 
 Run the relativistic extension's checks and demonstrations:
 
 ```bash
-pip install -r main/relativistic/requirements.txt
-python3 -m pytest main/relativistic/test_eq50.py
-python3 main/relativistic/dynamics.py               # writes app*.pdf figures
-python3 main/relativistic/figures/make_retarded_worldline_figure.py
+pip install -r cmh/relativistic/requirements.txt
+python3 -m pytest cmh/relativistic/test_eq50.py
+python3 cmh/relativistic/dynamics.py               # writes app*.pdf figures
+python3 cmh/relativistic/figures/make_retarded_worldline_figure.py
 ```
 
-The DFT/TDDFT integration scripts under `main/dft/` expect a local Gaussian16
+The DFT/TDDFT integration scripts under `cmh/dft/` expect a local Gaussian16
 and/or Octopus installation and are meant to be run from a job-submission
-environment (see `dft/g16_opt_b3lyp/README.md` and
-`dft/octopus_10p1_samples/README.md`), not as a standalone pip package.
+environment (see `cmh/dft/g16_opt_b3lyp/README.md` and
+`cmh/dft/octopus_10p1_samples/README.md`), not as a standalone pip package.
+
+## Using CMH-ML
+
+```bash
+cd cmh-ml
+streamlit run app.py                     # GUI
+python paper/reproduce_figures.py        # the paper's figures
+```
+
+```python
+import cmhml
+cmhml.weibel_field(1e24, 150, 80, cmhml.load_kernel("L2"))
+```
+
+See [`cmh-ml/README.md`](cmh-ml/README.md) for the wire, ribbon and molecule calls.
 
 ## Published papers
 
