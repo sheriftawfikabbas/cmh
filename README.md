@@ -228,6 +228,8 @@ in magnitude and remains above 5σ. The preprint achieved 0.60% wire RMS on its
 effective-charge grid. Its objective also included plasma, so the comparison
 above uses individual observables.
 
+![NMR shift residuals, susceptibility errors, and copper wire RMS for the preprint and refits](docs/figures/cmhae-ml/benchmark_comparison_preprint_vs_refits.png)
+
 ### Aluminium wire prediction
 
 Using the copper-calibrated CMHAE-ML parameters (`k1 = 12.8054 pm`,
@@ -243,7 +245,13 @@ CMHAE-ML therefore predicts **about 1.7% more far-field magnetic field per
 ampere for aluminium than for copper**. This is an out-of-fit prediction of
 the infinite-wire lattice model calibrated on copper and molecular data.
 
-Generate the [wire profiles](fitting/CMHAE-ML/plot_wire_field_allelectron.py)
+The direct current-normalized profiles give **2.007 T/A for copper** and
+**2.041 T/A for aluminium** at 100 nm from the wire axis. Over the farthest
+20 samples (273–301 nm), the mean aluminium-to-copper field ratio is 1.01687.
+
+![CMHAE-ML copper and aluminium field magnitudes per ampere and the percentage difference at equal current](docs/figures/cmhae-ml/cmhae_ml_cu_al_equal_current.png)
+
+Generate the [preprint and all-electron wire profiles](fitting/CMHAE-ML/plot_wire_field_allelectron.py)
 directly from the parameter values.
 
 ```bash
