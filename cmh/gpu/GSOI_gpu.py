@@ -21,9 +21,9 @@ import torch
 
 import biot_savart
 
-# cmh/ (the consolidated kernel module) is a sibling of this folder, both
-# directly under the repo root.
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+# This file lives in cmh/gpu/; the repo root (three levels up) holds the
+# cmh package with the shared kernel.
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 from cmh.kernel import evaluate_kernel
 
 # ----------------------------
